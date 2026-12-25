@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毛豆魔方课</title>
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#222;--blue:#1558b0;--orange:#ff8a00;--green:#2e9d5b;--line:#f0e2c8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+header{padding:14px 16px 6px;text-align:center}
+h1{margin:0;font-size:30px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;justify-content:flex-start}
+nav button{flex:0 0 auto;border:0;border-radius:999px;padding:10px 16px;font-size:19px;font-weight:700;background:#fff;color:#444;box-shadow:0 1px 3px rgba(0,0,0,.12);cursor:pointer}
+nav button.on{background:var(--orange);color:#fff}
+main{max-width:760px;margin:0 auto;padding:4px 12px 40px}
+h2{font-size:26px;margin:10px 4px}
+h3{font-size:21px;margin:18px 4px 8px}
+.box{background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.line{font-size:20px;line-height:1.5;padding:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:0;border-radius:12px;background:#ffe3b8;color:#7a3e00;font-size:22px;font-weight:800;padding:8px 14px;cursor:pointer}
+label.hw{display:flex;gap:12px;align-items:flex-start;font-size:21px;line-height:1.45;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+label.hw:last-child{border-bottom:0}
+label.hw input{width:28px;height:28px;margin-top:2px;flex:0 0 auto;accent-color:var(--green)}
+label.hw.done span{color:#999;text-decoration:line-through}
+.card{background:var(--card);border-radius:18px;padding:14px;margin:14px 0;box-shadow:0 1px 4px rgba(0,0,0,.08);scroll-margin-top:70px}
+.top{display:flex;gap:14px;align-items:center}
+.badge{font-size:34px;font-weight:900;color:#fff;background:var(--orange);border-radius:14px;padding:6px 14px;min-width:84px;text-align:center}
+.top img{width:170px;max-width:48%;height:auto}
+.kind{font-size:17px;color:#777;margin-top:6px}
+.f{border-radius:12px;padding:10px 12px;margin-top:10px}
+.f.s{background:#eaf3ff}
+.f.r{background:#eaf8ee}
+.f.a{background:#fff3d6}
+.tag{display:inline-block;font-size:18px;font-weight:800;border-radius:8px;padding:2px 10px;color:#fff}
+.s .tag{background:#2f6fd6}.r .tag{background:var(--green)}.a .tag{background:#d98a00}
+.zh{font-size:24px;font-weight:700;margin-top:6px;line-height:1.4}
+.en{font-size:22px;color:var(--blue);font-family:ui-monospace,Menlo,Consolas,monospace;margin-top:4px;line-height:1.4;word-break:break-word}
+.miss{border:3px dashed #d9b36a;background:#fffdf6;text-align:center}
+.miss .big{font-size:22px;color:#8a6a20;margin:10px 0 4px}
+.note{font-size:18px;color:#8a6a20;background:#fff6df;border-radius:12px;padding:10px 12px;margin:10px 0}
+@media (min-width:700px){nav{justify-content:center}}
+</style>
+</head>
+<body>
+<header><h1>🧊 毛豆魔方课</h1></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+const CASES = {
+  "o7":{n:7,img:"/cube/img/case-7.png",kind:"棱角在三层，白色在侧，顶面异色",
+     s:{zh:"(上 左 下 右)（右 上 左 下）×2",en:"(R U R' U') (U' R U R') ×2"},
+     r:{zh:"左 y’（下 左左 上 右）y（上 左 下）",en:"U y' (R' U2 R U') y (R U R')"},
+     a:{zh:"（上 右 下 左）（上 右 下 连拨）（上 右 下）",en:"(R U' R' U) (R U' R' U2) (R U' R')"}},
+  "o8":{n:8,img:"/cube/img/case-8.png",kind:"棱角在三层，白色在侧，顶面异色",
+     s:{zh:"（下 左 上）y（右 上 右右 下 左）",en:"(R' U R) y (U' R U2 R' U)"},
+     r:{zh:"右（上 右右 下 左）y 左手做（上 右 下）",en:"U' (R U2 R' U) y (left hand) (R U' R')"}},
+  "o23":{n:23,img:"/cube/img/case-23.png",kind:"棱角在三层，白色在上",
+     s:{zh:"（上 左 下 压）（上 左 下 右 提）",en:"(R U R' F) (R U R' U' F')"},
+     r:{zh:"压（左 上 右 下）提 转化为标态",en:"F (U R U' R') F' 转化为标态"}},
+  "o24":{n:24,img:"/cube/img/case-24.png",kind:"棱角在三层，白色在上",
+     s:{zh:"（上 右 下 左 上 右 下）（左左 上 右 下）",en:"(R U' R' U R U' R') (U2 R U' R')"},
+     r:{zh:"（左 上 右 下）（右 上 右 下）（左 上 右 下）",en:"(U R U' R') (U' R U' R') (U R U' R')"}},
+  "o37":{n:37,img:"/cube/img/case-37.png",kind:"白色在一层侧面，棱在二层",
+     s:{zh:"（双上 右 双下）左左（双上 左 双下）（上 左 下）",en:"(r U' r') U2 (r U r') (R U R')"},
+     r:{zh:"（上 右 下）将其调出",en:"(R U' R') 将其调出"}},
+  "o38":{n:38,img:"/cube/img/case-38.png",kind:"白色在一层侧面，棱在二层",
+     s:{zh:"（上 右 下）（双上 右 双下）左左（双上 左 双下）",en:"(R U' R') (r U' r') U2 (r U r')"},
+     r:{zh:"（上 右 下）将其调出",en:"(R U' R') 将其调出"}},
+
+  "n16":{n:16,img:"/cube/img/new-case-16.png",
+     s:{zh:"F U2 R U R2 F' R U'"},
+     r:{zh:"U R' F R2 U' R' U2 F'"}},
+  "n35":{n:35,img:"/cube/img/new-case-35.png",
+     s:{zh:"R' U R U' B U' B' U"},
+     r:{zh:"U' f R f'"}},
+  "n38":{n:38,img:"/cube/img/new-case-38.png",
+     s:{zh:"R' U R2 U' R2 U R U'"},
+     r:{zh:"U R' U R"}},
+  "n39":{n:39,img:"/cube/img/new-case-39.png",
+     s:{zh:"F R' U R F'"},
+     r:{zh:"F（中起手食指）复原标志 F'"}},
+  "n40":{n:40,img:"/cube/img/new-case-40.png",
+     s:{zh:"L U' L' F R' F' R"},
+     r:{zh:"R' F R F'"}},
+  "n45":{n:45,img:"/cube/img/new-case-45.png",
+     s:{zh:"L' U L U' R U R' U"},
+     r:{zh:"棱放后 R U R'"}},
+  "n46":{n:46,img:"/cube/img/new-case-46.png",
+     s:{zh:"R U' R' U L' U' L U'"},
+     r:{zh:"棱放后 R U R'"}},
+  "n47":{n:47,img:"/cube/img/new-case-47.png",
+     s:{zh:"R' U R U R U R' U"},
+     r:{zh:"棱放后 R U R'"}},
+  "n48":{n:48,img:"/cube/img/new-case-48.png",
+     s:{zh:"L U' L' U' L' U' L U'"},
+     r:{zh:"棱放后 R U R'"}}
+};
+const LESSONS = [
+ {id:"1216",date:"12月16日",
+  content:["23 24 背后做法","37 38 处理方法","7 8 面前的处理方法",
+           "f转体原则：① 前两组转体的时候放后面 ② 第三组转体要把第四组的空槽放前面",
+           "最后一层 Z 的观察方式：面前棱块和旁边角块颜色不一样就可以做"],
+  hw:["7，8，23，24，37，38六条情况练熟，练到1.4秒内","f每天练习 30 把（注意转体）录视频发送","整体复原打到13.8"],
+  cases:["o7","o8","o23","o24","o37","o38"]},
+ {id:"1219",date:"12月19日",
+  content:[],
+  hw:["把今天录的视频内手法练熟，每条练到1.5秒","f专项练习每天30把","擂台赛下周上课前打到12.5"],
+  note:"课堂视频还没收到",cases:[]},
+ {id:"1223",date:"12月23日",
+  content:[],
+  hw:["xc大师——智能练习——五步十字，每天50遍，时间要求:15内","擂台赛:要求打到13.5","每快0.5秒，奖励50","⭐如果当周擂台赛打到11.0，额外奖励100"],
+  cases:[]},
+ {id:"1225",date:"12月25日",
+  content:[],
+  hw:["非标情况16 35 38 39 40 45-48练熟","xc--智能练习--六步十字，每天50遍，15秒内达标","擂台赛本周目标冲到11.00。下周上课前，每天40遍"],
+  cases:["n16","n35","n38","n39","n40","n45","n46","n47","n48"]}
+];
+const ALL_OLD=["o7","o8","o23","o24","o37","o38"];
+const ALL_NEW=["n16","n35","n38","n39","n40","n45","n46","n47","n48"];
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function f(cls,tag,v){
+  if(!v) return '';
+  let h='<div class="f '+cls+'"><span class="tag">'+tag+'</span>';
+  if(v.zh) h+='<div class="zh">'+esc(v.zh)+'</div>';
+  if(v.en) h+='<div class="en">'+esc(v.en)+'</div>';
+  return h+'</div>';
+}
+function card(key,prefix){
+  const c=CASES[key];
+  const n=c.n;
+  let h='<section class="card" id="'+prefix+'c'+key+'"><div class="top"><div class="badge">#'+n+'</div>';
+  if(c.img) h+='<img src="'+c.img+'" alt="情况 '+n+'">';
+  h+='</div>';
+  if(c.kind) h+='<div class="kind">'+esc(c.kind)+'</div>';
+  h+=f('s','打乱',c.s)+f('r','复原',c.r)+f('a','进阶',c.a);
+  return h+'</section>';
+}
+function lesson(L){
+  let h='<h2>'+L.date+'</h2>';
+  if(L.content.length){h+='<h3>📖 上课内容</h3><div class="box">'+L.content.map(x=>'<div class="line">• '+esc(x)+'</div>').join('')+'</div>';}
+  h+='<h3>✏️ 作业</h3><div class="box">'+L.hw.map((x,i)=>{
+    const k='cube-hw-'+L.id+'-'+i; let on=false; try{on=localStorage.getItem(k)==='1';}catch(e){}
+    return '<label class="hw'+(on?' done':'')+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+esc(x)+'</span></label>';
+  }).join('')+'</div>';
+  if(L.note) h+='<div class="note">'+esc(L.note)+'</div>';
+  if(L.cases.length){
+    h+='<h3>🔢 公式</h3><div class="chips">'+L.cases.map(k=>'<button class="chip" data-go="'+L.id+'c'+k+'">#'+CASES[k].n+'</button>').join('')+'</div>';
+    h+=L.cases.map(k=>card(k,L.id)).join('');
+  }
+  return h;
+}
+function render(tab){
+  const nav=document.getElementById('nav');
+  nav.innerHTML=LESSONS.map(L=>'<button data-t="'+L.id+'" class="'+(tab===L.id?'on':'')+'">'+L.date+'</button>').join('')
+    +'<button data-t="all" class="'+(tab==='all'?'on':'')+'">全部公式</button>';
+  const m=document.getElementById('main');
+  if(tab==='all') m.innerHTML='<h2>12月16日</h2>'+ALL_OLD.map(k=>card(k,'all')).join('')+'<h2>12月25日</h2>'+ALL_NEW.map(k=>card(k,'all')).join('');
+  else { const L=LESSONS.find(x=>x.id===tab)||LESSONS[LESSONS.length-1]; m.innerHTML=lesson(L); }
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.t){location.hash=b.dataset.t;}
+  if(b.dataset.go){const el=document.getElementById(b.dataset.go); if(el) el.scrollIntoView({behavior:'smooth'});}
+});
+document.addEventListener('change',e=>{
+  const i=e.target; if(i.type!=='checkbox') return;
+  try{localStorage.setItem(i.dataset.k,i.checked?'1':'0');}catch(err){}
+  i.parentElement.classList.toggle('done',i.checked);
+});
+window.addEventListener('hashchange',()=>render(location.hash.slice(1)||'1225'));
+render(location.hash.slice(1)||'1225');
+</script>
+</body>
+</html>
