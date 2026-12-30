@@ -22,6 +22,8 @@ h3{font-size:21px;margin:18px 4px 8px}
 .chip{border:0;border-radius:12px;background:#ffe3b8;color:#7a3e00;font-size:22px;font-weight:800;padding:8px 14px;cursor:pointer}
 label.hw{display:flex;gap:12px;align-items:flex-start;font-size:21px;line-height:1.45;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}
 label.hw:last-child{border-bottom:0}
+label.hw .task-en{display:block;font-size:22px;font-weight:600}
+label.hw .task-zh{display:block;font-size:17px;color:#666;margin-top:2px}
 label.hw input{width:28px;height:28px;margin-top:2px;flex:0 0 auto;accent-color:var(--green)}
 label.hw.done span{color:#999;text-decoration:line-through}
 .card{background:var(--card);border-radius:18px;padding:14px;margin:14px 0;box-shadow:0 1px 4px rgba(0,0,0,.08);scroll-margin-top:70px}
@@ -130,22 +132,27 @@ const LESSONS = [
            "f转体原则：① 前两组转体的时候放后面 ② 第三组转体要把第四组的空槽放前面",
            "最后一层 Z 的观察方式：面前棱块和旁边角块颜色不一样就可以做"],
   hw:["7，8，23，24，37，38六条情况练熟，练到1.4秒内","f每天练习 30 把（注意转体）录视频发送","整体复原打到13.8"],
+  hwEn:["Practise these six cases until you know them well: 7, 8, 23, 24, 37 and 38. Get down to within 1.4 seconds.", "Practise f 30 times a day (pay attention to rotating the cube). Record a video and send it.", "Reach 13.8 in full solves."],
   cases:["o7","o8","o23","o24","o37","o38"]},
  {id:"1219",date:"12月19日",
   content:[],
   hw:["把今天录的视频内手法练熟，每条练到1.5秒","f专项练习每天30把","擂台赛下周上课前打到12.5"],
+  hwEn:["Practise the techniques in the video recorded today until each one takes 1.5 seconds.", "Do 30 focused f practice solves every day.", "Reach 12.5 in the arena before next week's class."],
   note:"课堂视频还没收到",cases:[]},
  {id:"1223",date:"12月23日",
   content:[],
   hw:["xc大师——智能练习——五步十字，每天50遍，时间要求:15内","擂台赛:要求打到13.5","每快0.5秒，奖励50","⭐如果当周擂台赛打到11.0，额外奖励100"],
+  hwEn:["xc Master — smart practice — five-step cross, 50 times a day. Time requirement: within 15.", "Arena: reach 13.5.", "For every 0.5 seconds faster, a reward of 50.", "⭐ If you reach 11.0 in the arena that week, an extra reward of 100."],
   cases:[]},
  {id:"1225",date:"12月25日",
   content:[],
   hw:["非标情况16 35 38 39 40 45-48练熟","xc--智能练习--六步十字，每天50遍，15秒内达标","擂台赛本周目标冲到11.00。下周上课前，每天40遍"],
+  hwEn:["Practise the non-standard cases 16, 35, 38, 39, 40 and 45-48 until you know them well.", "xc — smart practice — six-step cross, 50 times a day. Meet the target within 15 seconds.", "Arena: aim to reach 11.00 this week. Before next week's class, practise 40 times a day."],
   cases:["n16","n35","n38","n39","n40","n45","n46","n47","n48"]},
  {id:"1230",date:"12月30日",
   content:[],
   hw:["课上讲的三条打乱，复原练到10秒内","lsll每天练习30遍（op不要后翻）","整体复原练习，擂台本周打到13.5（每快0.5秒，多奖励50）","⭐f的最后两组连在一起做，op不要后翻"],
+  hwEn:["Practise the three scrambles taught in class, and solve each within 10 seconds.", "Practise lsll 30 times a day (for op, do not flip backwards).", "Full-solve practice. Reach 13.5 in the arena this week (for every 0.5 seconds faster, an extra reward of 50).", "⭐ Do the last two f pairs together. For op, do not flip backwards."],
   hwNotes:{3:["第三组f的做的时候，第四组观察难度很小，完全可以在做第三组的同时想好第四组的解法，这样做完第三组以后立刻去做第四组，无缝衔接","做起来效果就像是第三第四组是一个整体"]},
   hwNotesEn:{3:["When doing the third F2L pair, the fourth pair is very easy to look ahead to. You can work out how to solve the fourth pair while doing the third, then go straight into the fourth pair as soon as the third is done, with no pause.", "It should feel as if the third and fourth pairs are one piece."]},
   cases:[],recons:true}
@@ -186,7 +193,7 @@ function lesson(L){
   h+='<h3>✏️ 作业</h3><div class="box">'+L.hw.map((x,i)=>{
     const k='cube-hw-'+L.id+'-'+i; let on=false; try{on=localStorage.getItem(k)==='1';}catch(e){}
     const n=L.hwNotes&&L.hwNotes[i];
-    return '<label class="hw'+(on?' done':'')+(n?' has-note':'')+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+esc(x)+'</span></label>'
+    return '<label class="hw'+(on?' done':'')+(n?' has-note':'')+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+(L.hwEn&&L.hwEn[i]?'<span class="task-en" lang="en">'+esc(L.hwEn[i])+'</span><span class="task-zh" lang="zh">'+esc(x)+'</span>':esc(x))+'</span></label>'
       +(n?'<div class="f a hwnote"><span class="tag">'+(L.hwNotesEn&&L.hwNotesEn[i]?'Teacher explanation · 老师解释':'老师解释')+'</span>'
       +(L.hwNotesEn&&L.hwNotesEn[i]?'<div class="hw-en" lang="en">'+L.hwNotesEn[i].map(t=>'<div class="line">'+esc(t)+'</div>').join('')+'</div>':'')
       +'<div class="'+(L.hwNotesEn&&L.hwNotesEn[i]?'hw-zh':'')+'">'+n.map(t=>'<div class="line">'+esc(t)+'</div>').join('')+'</div></div>':'');
