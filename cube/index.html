@@ -48,6 +48,9 @@ label.hw.done span{color:#999;text-decoration:line-through}
 .ori{font-size:19px;color:#555;margin-top:6px}
 label.hw.has-note{border-bottom:0;padding-bottom:2px}
 .hwnote{margin:0 0 0 40px}
+.hw-en .line{font-size:22px;font-weight:600;color:#222}
+.hw-zh{margin-top:8px;padding-top:6px;border-top:1px dashed #e5cf9f}
+.hw-zh .line{font-size:18px;color:#555}
 .miss .big{font-size:22px;color:#8a6a20;margin:10px 0 4px}
 .note{font-size:18px;color:#8a6a20;background:#fff6df;border-radius:12px;padding:10px 12px;margin:10px 0}
 @media (min-width:700px){nav{justify-content:center}}
@@ -144,6 +147,7 @@ const LESSONS = [
   content:[],
   hw:["课上讲的三条打乱，复原练到10秒内","lsll每天练习30遍（op不要后翻）","整体复原练习，擂台本周打到13.5（每快0.5秒，多奖励50）","⭐f的最后两组连在一起做，op不要后翻"],
   hwNotes:{3:["第三组f的做的时候，第四组观察难度很小，完全可以在做第三组的同时想好第四组的解法，这样做完第三组以后立刻去做第四组，无缝衔接","做起来效果就像是第三第四组是一个整体"]},
+  hwNotesEn:{3:["When doing the third F2L pair, the fourth pair is very easy to look ahead to. You can work out how to solve the fourth pair while doing the third, then go straight into the fourth pair as soon as the third is done, with no pause.", "It should feel as if the third and fourth pairs are one piece."]},
   cases:[],recons:true}
 ];
 const ALL_OLD=["o7","o8","o23","o24","o37","o38"];
@@ -183,7 +187,9 @@ function lesson(L){
     const k='cube-hw-'+L.id+'-'+i; let on=false; try{on=localStorage.getItem(k)==='1';}catch(e){}
     const n=L.hwNotes&&L.hwNotes[i];
     return '<label class="hw'+(on?' done':'')+(n?' has-note':'')+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+esc(x)+'</span></label>'
-      +(n?'<div class="f a hwnote"><span class="tag">老师解释</span>'+n.map(t=>'<div class="line">'+esc(t)+'</div>').join('')+'</div>':'');
+      +(n?'<div class="f a hwnote"><span class="tag">'+(L.hwNotesEn&&L.hwNotesEn[i]?'Teacher explanation · 老师解释':'老师解释')+'</span>'
+      +(L.hwNotesEn&&L.hwNotesEn[i]?'<div class="hw-en" lang="en">'+L.hwNotesEn[i].map(t=>'<div class="line">'+esc(t)+'</div>').join('')+'</div>':'')
+      +'<div class="'+(L.hwNotesEn&&L.hwNotesEn[i]?'hw-zh':'')+'">'+n.map(t=>'<div class="line">'+esc(t)+'</div>').join('')+'</div></div>':'');
   }).join('')+'</div>';
   if(L.note) h+='<div class="note">'+esc(L.note)+'</div>';
   if(L.recons){
