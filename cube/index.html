@@ -46,6 +46,8 @@ label.hw.done span{color:#999;text-decoration:line-through}
 .step .k{flex:0 0 64px;font-size:20px;font-weight:800;color:var(--green)}
 .step .m{font-size:24px;color:var(--blue);font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.35;word-break:break-word}
 .ori{font-size:19px;color:#555;margin-top:6px}
+label.hw.has-note{border-bottom:0;padding-bottom:2px}
+.hwnote{margin:0 0 0 40px}
 .miss .big{font-size:22px;color:#8a6a20;margin:10px 0 4px}
 .note{font-size:18px;color:#8a6a20;background:#fff6df;border-radius:12px;padding:10px 12px;margin:10px 0}
 @media (min-width:700px){nav{justify-content:center}}
@@ -141,6 +143,7 @@ const LESSONS = [
  {id:"1230",date:"12月30日",
   content:[],
   hw:["课上讲的三条打乱，复原练到10秒内","lsll每天练习30遍（op不要后翻）","整体复原练习，擂台本周打到13.5（每快0.5秒，多奖励50）","⭐f的最后两组连在一起做，op不要后翻"],
+  hwNotes:{3:["第三组f的做的时候，第四组观察难度很小，完全可以在做第三组的同时想好第四组的解法，这样做完第三组以后立刻去做第四组，无缝衔接","做起来效果就像是第三第四组是一个整体"]},
   cases:[],recons:true}
 ];
 const ALL_OLD=["o7","o8","o23","o24","o37","o38"];
@@ -178,7 +181,9 @@ function lesson(L){
   if(L.content.length){h+='<h3>📖 上课内容</h3><div class="box">'+L.content.map(x=>'<div class="line">• '+esc(x)+'</div>').join('')+'</div>';}
   h+='<h3>✏️ 作业</h3><div class="box">'+L.hw.map((x,i)=>{
     const k='cube-hw-'+L.id+'-'+i; let on=false; try{on=localStorage.getItem(k)==='1';}catch(e){}
-    return '<label class="hw'+(on?' done':'')+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+esc(x)+'</span></label>';
+    const n=L.hwNotes&&L.hwNotes[i];
+    return '<label class="hw'+(on?' done':'')+(n?' has-note':'')+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+esc(x)+'</span></label>'
+      +(n?'<div class="f a hwnote"><span class="tag">老师解释</span>'+n.map(t=>'<div class="line">'+esc(t)+'</div>').join('')+'</div>':'');
   }).join('')+'</div>';
   if(L.note) h+='<div class="note">'+esc(L.note)+'</div>';
   if(L.recons){
